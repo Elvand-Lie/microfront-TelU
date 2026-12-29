@@ -4,49 +4,49 @@
 #include <string>
 using namespace std;
 
-// Parent information = one nation. The ID is used for searching; the symbol is used on the map.
+// Informasi parent = satu negara. ID dipakai untuk pencarian; symbol dipakai di peta.
 struct infotypeParent {
     int id;
     string name;
     char symbol;
-    // Resources are the money used to recruit armies.
+    // Resources adalah sumber daya/uang yang dipakai untuk merekrut pasukan.
     int resources;
-    // True = computer-controlled. False = player-controlled or inactive neutral nation.
+    // True = dikendalikan komputer (AI). False = dikendalikan pemain atau negara netral yang pasif.
     bool ai;
 };
 
-// Child information = one territory. Its owner is determined by which parent list contains it.
+// Informasi child = satu wilayah. Pemiliknya ditentukan oleh list parent mana yang memuatnya.
 struct infotypeChild {
     int id;
     string name;
     int armies;
 };
 
-// Forward declarations let us define pointer types before defining the nodes themselves.
+// Forward declaration agar tipe pointer bisa didefinisikan sebelum struct node-nya sendiri.
 struct elmChild;
 struct elmParent;
 typedef elmChild *adrChild;
 typedef elmParent *adrParent;
 
-// A child node stores territory information and the address of the next territory.
+// Node child menyimpan informasi wilayah dan alamat wilayah berikutnya.
 struct elmChild {
     infotypeChild info;
     adrChild next;
 };
 
-// A parent node stores nation information, the next nation, and the head of its own child list.
+// Node parent menyimpan informasi negara, negara berikutnya, dan head dari child list miliknya.
 struct elmParent {
     infotypeParent info;
     adrParent next;
     adrChild firstChild;
 };
 
-// The MLL only needs the address of the first parent.
+// MLL cukup menyimpan alamat parent pertama.
 struct List {
     adrParent first;
 };
 
-// ADT function prototypes. These describe the operations before their implementations.
+// Prototipe fungsi ADT. Mendeskripsikan operasi dasar sebelum implementasinya.
 void createList(List &L);
 adrParent createParent(infotypeParent x);
 bool insertParent(List &L, adrParent P);
@@ -64,7 +64,7 @@ adrChild detachChild(adrParent P, int id);
 bool transferTerritory(List &L, int id, int from, int to);
 void clearList(List &L);
 
-// Game function prototypes. These use the ADT operations below.
+// Prototipe fungsi game. Menggunakan operasi-operasi ADT di atas.
 void initializeGame(List &L);
 void initializeLab(List &L);
 void drawMap(List L, int tick, bool color);
@@ -76,14 +76,14 @@ void simulateTick(List &L, int &tick, bool autoAzure);
 int winner(List L);
 void enableColor();
 
-// Helper function prototypes for the map, combat, and AI.
+// Prototipe fungsi bantu (helper) untuk peta, pertempuran, dan AI.
 bool adjacent(int a, int b);
 string nationColor(int id);
 void rollDice(int dice[], int count);
 void bestAttack(List L, adrParent P, bool requireAdvantage, int &from, int &to);
 void aiTakeTurn(List &L, adrParent P);
 
-// Menu prototypes called from main().
+// Prototipe menu yang dipanggil dari main().
 void labHelp();
 void laboratory();
 void gameHelp();

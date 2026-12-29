@@ -4,14 +4,14 @@
 
 using namespace std;
 
-// Main menu: choose between the game, the independent ADT laboratory, or exit.
+// Menu utama: pilih antara bermain game, laboratorium ADT terpisah, atau keluar.
 int main() {
-    // Enable Windows terminal color support before any map is displayed.
+    // Aktifkan dukungan warna terminal Windows sebelum peta ditampilkan.
     enableColor();
     int choice;
     do {
         cout << "\nMICROFRONT\n1. Play game\n2. ADT laboratory\n0. Exit\nChoice: ";
-        // Handle nonnumeric menu input and end-of-file separately.
+        // Tangani input menu non-angka dan akhir input (EOF) secara terpisah.
         if (!(cin >> choice)) {
             if (cin.eof()) {
                 break;
@@ -19,7 +19,7 @@ int main() {
             cin.clear();
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
             cout << "Invalid choice.\n";
-            // Use -1 to indicate an invalid choice without accidentally exiting the menu.
+            // Gunakan -1 untuk menandai pilihan tidak valid tanpa tidak sengaja keluar dari menu.
             choice = -1;
         }
         if (choice == 1) {
@@ -29,7 +29,7 @@ int main() {
         } else if (choice != 0 && choice != -1) {
             cout << "Invalid choice.\n";
         }
-    // Repeat the menu until the user selects 0 or the input stream ends.
+    // Ulangi menu sampai pengguna memilih 0 atau stream input berakhir.
     } while (choice != 0 && !cin.eof());
     return 0;
 }
