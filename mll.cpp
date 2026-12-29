@@ -1,10 +1,10 @@
-// Standard libraries for input/output, strings, formatting, random numbers, and input recovery.
+// Library standar untuk input/output, string, pemformatan, angka acak, dan pemulihan input.
 #include <iostream>
 #include <string>
 #include <iomanip>
 #include <cstdlib>
 #include <limits>
-// Only include the Windows API when compiling on Windows.
+// Hanya sertakan Windows API saat dikompilasi di Windows.
 #ifdef _WIN32
 #include <windows.h>
 #endif
@@ -12,12 +12,12 @@
 
 using namespace std;
 
-// Initialize an empty MLL. There are no allocated parent nodes yet.
+// Inisialisasi MLL kosong. Belum ada node parent yang dialokasikan.
 void createList(List &L) {
     L.first = nullptr;
 }
 
-// Allocate a new parent node and initialize it with no successor and no children.
+// Alokasikan node parent baru dan inisialisasi tanpa penerus (next) maupun child.
 adrParent createParent(infotypeParent x) {
     adrParent P = new elmParent;
     P->info = x;
@@ -26,27 +26,27 @@ adrParent createParent(infotypeParent x) {
     return P;
 }
 
-// Search the parent list by nation ID. Return its address, or nullptr if not found.
+// Cari parent di parent list berdasarkan ID negara. Kembalikan alamatnya, atau nullptr jika tidak ditemukan.
 adrParent findParent(List L, int id) {
     adrParent P = L.first;
-    // Keep moving until the ID matches or we reach the end. && short-circuits if P is nullptr.
+    // Terus maju sampai ID cocok atau mencapai akhir list. Operator && melakukan short-circuit jika P == nullptr.
     while (P != nullptr && P->info.id != id) {
         P = P->next;
     }
     return P;
 }
 
-// Insert last in the parent list. Assume P is a newly created or properly detached node.
+// Insert last pada parent list. Diasumsikan P adalah node baru atau node yang sudah dilepas dengan benar.
 bool insertParent(List &L, adrParent P) {
     if (P == nullptr) {
         return false;
     }
 
-    // If the list is empty, P becomes the first parent.
+    // Jika list kosong, P menjadi parent pertama.
     if (L.first == nullptr) {
         L.first = P;
     } else {
-        // Otherwise, find the last parent and connect it to P.
+        // Jika tidak kosong, cari parent terakhir lalu sambungkan ke P.
         adrParent Q = L.first;
         while (Q->next != nullptr) {
             Q = Q->next;
@@ -56,39 +56,39 @@ bool insertParent(List &L, adrParent P) {
     return true;
 }
 
-// Find and delete a nation, including every territory owned by that nation.
+// Cari dan hapus satu negara beserta seluruh wilayah yang dimilikinya.
 bool deleteParent(List &L, int id) {
     adrParent P = L.first;
     adrParent prev = nullptr;
-    // P searches for the target; prev follows one node behind P.
+    // P mencari target; prev mengikuti satu node di belakang P.
     while (P != nullptr && P->info.id != id) {
         prev = P;
         P = P->next;
     }
-    // No matching parent was found, so there is nothing to delete.
+    // Parent yang cocok tidak ditemukan, sehingga tidak ada yang dihapus.
     if (P == nullptr) {
         return false;
     }
-    // Delete first: move the head forward. This also handles a list with only one parent.
+    // Delete first: geser head ke depan. Ini juga menangani kasus list berisi satu parent.
     if (P == L.first) {
         L.first = P->next;
     } else {
-        // Delete middle or last: bypass P. For the last node, P->next is nullptr.
+        // Delete middle atau last: lewati P. Untuk node terakhir, P->next bernilai nullptr.
         prev->next = P->next;
     }
-    // Repeatedly delete the first child until P owns no more territories.
+    // Hapus child pertama berulang kali sampai P tidak lagi memiliki wilayah.
     while (P->firstChild != nullptr) {
         adrChild C = P->firstChild;
-        // Save access to the remaining child list before freeing the current child.
+        // Simpan akses ke sisa child list sebelum mendealokasi child saat ini.
         P->firstChild = C->next;
         delete C;
     }
-    // All children are freed, so we can now free the parent itself.
+    // Semua child sudah didealokasi, sehingga node parent sendiri bisa didealokasi.
     delete P;
     return true;
 }
 
-// Count the territories owned by a given nation. A null parent has zero children.
+// Hitung jumlah wilayah yang dimiliki suatu negara. Parent nullptr memiliki nol child.
 int countChildren(adrParent P) {
     int count = 0;
     if (P != nullptr) {
@@ -101,14 +101,14 @@ int countChildren(adrParent P) {
     return count;
 }
 
-// Traverse and display all parent nodes, including resources and territory counts.
+// Telusuri dan tampilkan semua node parent beserta resource dan jumlah wilayahnya.
 void printParent(List L) {
     if (L.first == nullptr) {
         cout << "No nations.\n";
     }
     adrParent P = L.first;
     while (P != nullptr) {
-        // The ternary expression prints yes if ai is true, otherwise no.
+        // Ekspresi ternary mencetak "yes" jika ai bernilai true, atau "no" jika false.
         cout << P->info.id << " [" << P->info.symbol << "] " << P->info.name
              << " | Resources: " << P->info.resources << " | AI: "
              << (P->info.ai ? "yes" : "no") << " | Territories: " << countChildren(P) << '\n';
@@ -116,7 +116,7 @@ void printParent(List L) {
     }
 }
 
-// Allocate one territory node. Its next pointer starts at nullptr.
+// Alokasikan satu node wilayah. Pointer next awalnya diset ke nullptr.
 adrChild createChild(infotypeChild x) {
     adrChild C = new elmChild;
     C->info = x;
@@ -124,38 +124,38 @@ adrChild createChild(infotypeChild x) {
     return C;
 }
 
-// Search every nation and its children for a territory ID.
+// Cari ID wilayah di setiap negara beserta seluruh child-nya.
 adrChild findChild(List L, int id, adrParent &owner) {
-    // owner is passed by reference, so assigning it here also changes the caller's pointer.
+    // Parameter owner dikirim by reference, jadi mengubahnya di sini ikut memperbarui pointer pemanggil.
     owner = L.first;
     while (owner != nullptr) {
-        // Search the current nation's child list from the beginning.
+        // Telusuri child list milik negara saat ini dari awal.
         adrChild C = owner->firstChild;
         while (C != nullptr) {
             if (C->info.id == id) {
-                // Return the child address. owner still points to the nation containing this child.
+                // Kembalikan alamat child. owner tetap menunjuk ke negara pemilik child ini.
                 return C;
             }
             C = C->next;
         }
-        // No matching child under this parent. Move to the next nation.
+        // Tidak ada child yang cocok di bawah parent ini. Lanjut ke negara berikutnya.
         owner = owner->next;
     }
-    // No matching territory anywhere in the MLL. owner is now also nullptr.
+    // Wilayah tidak ditemukan di seluruh MLL. owner sekarang juga bernilai nullptr.
     return nullptr;
 }
 
-// Insert last in a parent's child list. List & is retained for compatibility but is not used here.
+// Insert last pada child list milik parent. Parameter List & dipertahankan demi kompatibilitas meski tidak dipakai di sini.
 bool insertChild(List &, adrParent P, adrChild C) {
     if (P == nullptr || C == nullptr) {
         return false;
     }
 
-    // An empty child list: make C the first child.
+    // Jika child list kosong: jadikan C sebagai child pertama.
     if (P->firstChild == nullptr) {
         P->firstChild = C;
     } else {
-        // A nonempty child list: traverse to the last child and append C.
+        // Jika child list tidak kosong: telusuri sampai child terakhir lalu tambahkan C.
         adrChild Q = P->firstChild;
         while (Q->next != nullptr) {
             Q = Q->next;
@@ -165,14 +165,14 @@ bool insertChild(List &, adrParent P, adrChild C) {
     return true;
 }
 
-// Remove a territory from its parent without deleting it. Used for conquest and deletion.
+// Lepaskan satu wilayah dari parent-nya tanpa mendealokasi node. Dipakai untuk penaklukan dan penghapusan.
 adrChild detachChild(adrParent P, int id) {
     if (P == nullptr) {
         return nullptr;
     }
     adrChild C = P->firstChild;
     adrChild prev = nullptr;
-    // Find the child by ID while remembering its predecessor.
+    // Cari child berdasarkan ID sambil mencatat node sebelumnya (prev).
     while (C != nullptr && C->info.id != id) {
         prev = C;
         C = C->next;
@@ -180,18 +180,18 @@ adrChild detachChild(adrParent P, int id) {
     if (C == nullptr) {
         return nullptr;
     }
-    // If the child is first, move firstChild forward; otherwise bypass the child using prev.
+    // Jika child berada di awal, geser firstChild ke depan; jika tidak, lewati child menggunakan prev.
     if (C == P->firstChild) {
         P->firstChild = C->next;
     } else {
         prev->next = C->next;
     }
-    // Disconnect C from its old successor. C is still allocated and can be inserted elsewhere.
+    // Putuskan C dari penerus lamanya. C masih teralokasi dan bisa disisipkan ke parent lain.
     C->next = nullptr;
     return C;
 }
 
-// Unlike detachChild, this operation permanently frees the detached territory.
+// Berbeda dengan detachChild, operasi ini mendealokasi wilayah yang dilepas secara permanen.
 bool deleteChild(List &, adrParent P, int id) {
     adrChild C = detachChild(P, id);
     if (C == nullptr) {
@@ -201,7 +201,7 @@ bool deleteChild(List &, adrParent P, int id) {
     return true;
 }
 
-// Display one nation's territories. P is already the parent address, not its ID.
+// Tampilkan seluruh wilayah milik satu negara. P sudah berupa alamat parent, bukan ID.
 void printChild(adrParent P) {
     if (P == nullptr) {
         cout << "Nation not found.\n";
@@ -217,7 +217,7 @@ void printChild(adrParent P) {
     }
 }
 
-// Traverse all parents and call printChild for each parent to display the entire MLL.
+// Telusuri semua parent dan panggil printChild untuk tiap parent guna menampilkan seluruh MLL.
 void printAll(List L) {
     if (L.first == nullptr) {
         cout << "No nations.\n";
@@ -232,12 +232,12 @@ void printAll(List L) {
     }
 }
 
-// Change ownership of an existing territory. from and to here are nation IDs, not territory IDs.
+// Pindahkan kepemilikan wilayah yang sudah ada. Di sini from dan to adalah ID negara, bukan ID wilayah.
 bool transferTerritory(List &L, int id, int from, int to) {
     adrParent source = findParent(L, from);
     adrParent destination = findParent(L, to);
 
-    // Both nations must exist and must be different.
+    // Kedua negara harus ada dan tidak boleh sama.
     if (source == nullptr || destination == nullptr) {
         return false;
     }
@@ -245,24 +245,24 @@ bool transferTerritory(List &L, int id, int from, int to) {
         return false;
     }
 
-    // Remove the child from the old owner, but keep the same allocated node.
+    // Lepaskan child dari pemilik lama sambil mempertahankan node yang sudah dialokasikan.
     adrChild C = detachChild(source, id);
     if (C == nullptr) {
         return false;
     }
 
-    // Append the detached child to its new owner. No new or delete is needed for a transfer.
+    // Tambahkan child yang sudah dilepas ke pemilik baru. Transfer tidak memerlukan new maupun delete.
     return insertChild(L, destination, C);
 }
 
-// Free the entire MLL by repeatedly deleting the first parent and all its children.
+// Dealokasi seluruh MLL dengan berulang kali menghapus parent pertama beserta semua child-nya.
 void clearList(List &L) {
     while (L.first != nullptr) {
         deleteParent(L, L.first->info.id);
     }
 }
 
-// The fixed map has 60 cells: 29 territories and 31 ocean cells. Ownership is stored in the MLL, not here.
+// Peta tetap memiliki 60 sel: 29 wilayah dan 31 sel laut. Kepemilikan disimpan di MLL, bukan di array ini.
 const int ROWS = 5;
 const int COLS = 12;
 const int TERRITORIES = 29;
@@ -273,7 +273,7 @@ const int board[ROWS][COLS] = {
     {0,0,24,25,0,0,0,26,27,0,0,0},
     {0,0,28,0,0,0,0,0,29,0,0,0}
 };
-// Territory IDs start at 1, but array indices start at 0. Use names[id - 1].
+// ID wilayah dimulai dari 1, sedangkan indeks array dimulai dari 0. Gunakan names[id - 1].
 const string names[TERRITORIES] = {
     "Northern Coast", "Boreal Ridge", "Ice Strait", "Nordic Reach", "Siberian Plain",
     "Far East", "Pacific Gate", "Western Coast", "Great Plains", "Eastmarch",
@@ -282,16 +282,16 @@ const string names[TERRITORIES] = {
     "Nile Delta", "Arabian Coast", "Indochina", "Andean Range", "Pampas",
     "Congo Basin", "East Africa", "Patagonia", "Austral Lands"
 };
-// Each pair defines a bidirectional connection, even if the territories do not share a land border.
+// Setiap pasangan mendefinisikan jalur dua arah, meskipun kedua wilayah tidak berbatasan darat.
 const int seaRoutes[5][2] = {{11,12},{19,20},{25,26},{7,16},{23,29}};
 
-// Check whether two territory IDs are directly connected by land or by a sea route.
+// Periksa apakah dua ID wilayah terhubung langsung lewat darat atau rute laut.
 bool adjacent(int a, int b) {
-    // Reject ocean, out-of-range IDs, and movement from a territory to itself.
+    // Tolak sel laut, ID di luar jangkauan, serta perpindahan dari suatu wilayah ke dirinya sendiri.
     if (a < 1 || a > TERRITORIES || b < 1 || b > TERRITORIES || a == b) {
         return false;
     }
-    // Store the row and column of each territory after searching the 2D board.
+    // Simpan posisi baris dan kolom masing-masing wilayah setelah mencari di papan 2D.
     int rowA = 0, colA = 0;
     int rowB = 0, colB = 0;
     for (int r = 0; r < ROWS; r++) {
@@ -306,12 +306,12 @@ bool adjacent(int a, int b) {
             }
         }
     }
-    // Manhattan distance: allows horizontal and vertical movement, but not diagonal movement.
-    // To allow diagonal movement instead, use: abs(rowA - rowB) <= 1 && abs(colA - colB) <= 1
+    // Manhattan distance: mengizinkan pergerakan horizontal dan vertikal, tetapi bukan diagonal.
+    // Jika ingin mengizinkan gerakan diagonal, gunakan: abs(rowA - rowB) <= 1 && abs(colA - colB) <= 1
     if (abs(rowA - rowB) + abs(colA - colB) == 1) {
         return true;
     }
-    // Search the five sea routes. Test both directions because the routes are bidirectional.
+    // Periksa lima rute laut. Uji kedua arah karena rute laut bersifat dua arah.
     for (int i = 0; i < 5; i++) {
         int from = seaRoutes[i][0];
         int to = seaRoutes[i][1];
@@ -324,23 +324,23 @@ bool adjacent(int a, int b) {
         }
     }
 
-    // No land border or sea route was found.
+    // Tidak ditemukan perbatasan darat maupun rute laut.
     return false;
 }
 
-// Populate an empty MLL with the actual game world.
+// Isi MLL kosong dengan data dunia permainan yang sebenarnya.
 void initializeGame(List &L) {
-    // Fixed random seed: restarting on the same C++ implementation repeats the random sequence.
+    // Random seed tetap: memulai ulang pada implementasi C++ yang sama akan menghasilkan urutan acak yang sama.
     srand(2026);
     /*
-     * CS Note:
-     *   rand() isn't truly random; it's a math formula with a hidden state variable.
-     *   srand(2026) sets that starting state to 2026.
-     *   Each rand() call scrambles the state, updates it, and returns the next number.
-     *   Same starting seed = same sequence every run (good for testing/debugging).
+     * Catatan CS:
+     *   rand() tidak benar-benar acak; ini rumus matematika dengan variabel state tersembunyi.
+     *   srand(2026) mengatur state awal tersebut ke 2026.
+     *   Setiap pemanggilan rand() mengacak state, memperbaruinya, lalu mengembalikan angka berikutnya.
+     *   Seed awal yang sama = urutan acak yang sama di tiap eksekusi (bagus untuk pengujian/debugging).
      */
 
-    // Create four nations first. Reusing P does not overwrite the previous nodes in the list.
+    // Buat empat negara terlebih dahulu. Memakai ulang variabel P tidak menimpa node sebelumnya di dalam list.
     adrParent P;
     P = createParent({0,"Azure Union",'A',45,false});
     insertParent(L, P);
@@ -351,17 +351,17 @@ void initializeGame(List &L) {
     P = createParent({3,"Neutral",'N',0,false});
     insertParent(L, P);
 
-    // Traverse the fixed board to create one child for every nonzero cell.
+    // Telusuri papan tetap untuk membuat satu child bagi setiap sel bernilai bukan nol.
     for (int r = 0; r < ROWS; r++) {
         for (int c = 0; c < COLS; c++) {
             int id = board[r][c];
             if (id == 0) {
-                // Ocean has ID 0, so skip the rest of this iteration and do not create a child.
+                // Laut memiliki ID 0, jadi lewati sisa iterasi ini dan jangan buat child.
                 continue;
             }
 
             /*
-             * Territory assignment by (r, c) (* = overridden to Neutral):
+             * Pembagian wilayah berdasarkan (r, c) (* = diubah menjadi Neutral):
              *
              *   r\c   0   1   2   3  |  4   5   6   7   8   9  10  11
              *   r=0   .   1   2   3  |  .   .   4   5   6   7   .   .   <- Crimson (r <= 1)
@@ -370,7 +370,7 @@ void initializeGame(List &L) {
              *   r=2   .  17  18  19* |  .   .  20  21  22  23*  .   .   <- Verdant (r >= 2)
              *   r=3   .   .  24  25* |  .   .   .  26  27   .   .   .
              *   r=4   .   .  28   .  |  .   .   .   .  29*  .   .   .
-             *        <--- Azure ---->  <------- East (c >= 4) ------>
+             *        <--- Azure ---->  <------- Timur (c >= 4) ----->
              */
             int nation = 0;
             if (c >= 4) {
@@ -380,19 +380,19 @@ void initializeGame(List &L) {
                     nation = 2;
                 }
             }
-            // Override key chokepoints and islands to Neutral (ID 3) regardless of region.
+            // Ubah titik jalur strategis (chokepoint) dan pulau penting menjadi Neutral (ID 3) tanpa melihat region.
             if (id == 11 || id == 19 || id == 23 || id == 25 || id == 29) {
                 nation = 3;
             }
 
-            // Active nations start with 5-10 armies per tile; Neutral tiles start weaker (2-4).
+            // Negara aktif mulai dengan 5-10 pasukan per wilayah; wilayah Neutral mulai lebih lemah (2-4).
             int armies = 5 + rand() % 6;
             if (nation == 3) {
                 armies = 2 + rand() % 3;
             }
 
             /*
-             * Concrete example (for r=1, c=2 -> id=10, nation=0, armies=8):
+             * Contoh konkret (untuk r=1, c=2 -> id=10, nation=0, armies=8):
              *   adrParent owner = findParent(L, 0);                  // Azure Union
              *   adrChild C = createChild({10, "Eastmarch", 8});
              *   insertChild(L, owner, C);
@@ -404,10 +404,10 @@ void initializeGame(List &L) {
     }
 }
 
-// Create a separate sample MLL for demonstrating the mandatory ADT operations.
+// Buat contoh MLL terpisah untuk mendemonstrasikan seluruh operasi wajib ADT.
 void initializeLab(List &L) {
     /*
-     * Resulting MLL structure (all territories start with 5 armies):
+     * Struktur MLL yang dihasilkan (semua wilayah mulai dengan 5 pasukan):
      *
      *   L.first
      *     |
@@ -418,7 +418,7 @@ void initializeLab(List &L) {
      *   [2: Crimson | res:30 | AI:yes] --> [4: Nordic Reach (5)] -> [5: Siberian Plain (5)] -> nullptr
      *     |
      *     v
-     *   [3: Verdant | res:30 | AI:yes] --> nullptr  (intentionally empty for edge-case testing)
+     *   [3: Verdant | res:30 | AI:yes] --> nullptr  (sengaja kosong untuk pengujian edge-case)
      *     |
      *     v
      *   nullptr
@@ -431,9 +431,9 @@ void initializeLab(List &L) {
     P = createParent({3,"Verdant",'V',30,true});
     insertParent(L, P);
 
-    // Unlike the actual game, every territory receives exactly 5 armies. Verdant gets none.
+    // Berbeda dari game utama, setiap wilayah mendapat tepat 5 pasukan. Verdant tidak mendapat wilayah.
     for (int i = 1; i <= 5; i++) {
-        // Territories 1-3 belong to parent 1; territories 4-5 belong to parent 2.
+        // Wilayah 1-3 milik parent 1; wilayah 4-5 milik parent 2.
         int parent = 1;
         if (i > 3) {
             parent = 2;
@@ -445,89 +445,89 @@ void initializeLab(List &L) {
     }
 }
 
-// Enable terminal colors on Windows (Linux/macOS already support them).
+// Aktifkan warna terminal di Windows (Linux/macOS sudah mendukungnya secara bawaan).
 void enableColor() {
 #ifdef _WIN32
     /*
-     * CS Note:
-     *   - #ifdef _WIN32: Only compiles this block on Windows; ignored on Linux/macOS.
-     *   - mode | FLAG: Turns on the color setting without erasing existing console settings.
-     *   - Without this, Windows may print raw text like "\033[44;97m" instead of colors.
+     * Catatan CS:
+     *   - #ifdef _WIN32: Hanya mengompilasi blok ini di Windows; diabaikan di Linux/macOS.
+     *   - mode | FLAG: Mengaktifkan pengaturan warna tanpa menghapus pengaturan konsol yang sudah ada.
+     *   - Tanpa ini, Windows bisa mencetak teks mentah seperti "\033[44;97m" alih-alih warna.
      */
-    HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE); // Get the console output handle.
-    DWORD mode = 0;                             // Holds the console's current settings.
-    if (GetConsoleMode(h, &mode)) {             // Read current settings into mode.
-        // Add ANSI color support to the existing settings.
+    HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE); // Ambil handle output konsol.
+    DWORD mode = 0;                             // Menyimpan pengaturan konsol saat ini.
+    if (GetConsoleMode(h, &mode)) {             // Baca pengaturan konsol saat ini ke variabel mode.
+        // Tambahkan dukungan warna ANSI ke pengaturan konsol yang sudah ada.
         SetConsoleMode(h, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
     }
 #endif
 }
 
-// Return an ANSI color string based on the nation ID. 97 means bright white text.
+// Kembalikan string warna ANSI berdasarkan ID negara. Kode 97 berarti teks putih terang.
 string nationColor(int id) {
     if (id == 0) {
-        return "\033[44;97m"; // blue
+        return "\033[44;97m"; // biru
     }
     if (id == 1) {
-        return "\033[41;97m"; // red
+        return "\033[41;97m"; // merah
     }
     if (id == 2) {
-        return "\033[42;97m"; // green
+        return "\033[42;97m"; // hijau
     }
-    return "\033[100;97m"; // grey
+    return "\033[100;97m"; // abu-abu
 }
 
-// Display geography from board and current ownership/armies from the MLL.
+// Tampilkan geografi dari board serta kepemilikan/pasukan terkini dari MLL.
 void drawMap(List L, int tick, bool color) {
     cout << "\nMICROFRONT | TICK " << tick << "\nTile: owner / ID : armies\n\n";
-    // The outer loop prints rows; the inner loop prints one cell at a time without a newline.
+    // Loop luar mencetak baris; loop dalam mencetak satu sel per iterasi tanpa pindah baris.
     for (int r = 0; r < ROWS; r++) {
         for (int c = 0; c < COLS; c++) {
             int id = board[r][c];
             if (id == 0) {
-                // Ocean: four spaces, a dot, and five spaces. Each cell occupies 10 characters.
+                // Laut: empat spasi, satu titik, dan lima spasi. Setiap sel menempati lebar 10 karakter.
                 cout << "    .     ";
             } else {
-                // findChild returns the territory address in C and its actual owner through reference parameter P.
+                // findChild mengembalikan alamat wilayah di C dan pemilik aslinya melalui parameter reference P.
                 adrParent P;
                 adrChild C = findChild(L, id, P);
                 if (C == nullptr) {
-                    // A nonzero map ID is missing from the MLL. Print a question mark instead of dereferencing nullptr.
+                    // ID peta bukan nol tidak ditemukan di MLL. Cetak tanda tanya agar tidak melakukan dereference nullptr.
                     cout << "    ?     ";
                 } else {
                     if (color) {
-                        // Apply the background color of the current territory owner if colors are enabled.
+                        // Terapkan warna latar pemilik wilayah saat ini jika mode warna aktif.
                         cout << nationColor(P->info.id);
                     }
-                    // Print symbol, space, two-digit ID, and colon. For example, "A 03:".
+                    // Cetak simbol, spasi, ID dua digit, dan titik dua. Contohnya: "A 03:".
                     cout << P->info.symbol << ' ' << setfill('0') << setw(2) << id << ':';
-                    // Limit displayed armies to 999+ so every tile remains the same width. Actual army count is unchanged.
+                    // Batasi tampilan pasukan menjadi 999+ agar lebar semua sel tetap seragam. Jumlah pasukan asli tidak berubah.
                     if (C->info.armies > 999) {
                         cout << "999+";
                     } else {
-                        // setw(3) prints at least three digits; setfill('0') is still active, so 8 becomes 008.
+                        // setw(3) mencetak minimal tiga digit; setfill('0') masih aktif, sehingga 8 ditampilkan sebagai 008.
                         cout << setw(3) << C->info.armies << ' ';
                     }
-                    // Restore normal space padding for future formatted numbers.
+                    // Kembalikan padding spasi normal untuk pemformatan angka berikutnya.
                     cout << setfill(' ');
                     if (color) {
-                        // ANSI 0 resets terminal formatting to its default colors, not neutral gray.
+                        // Kode ANSI 0 mengembalikan format terminal ke warna bawaan, bukan abu-abu netral.
                         cout << "\033[0m";
                     }
-                    // Print an uncolored separator after resetting the background. Total tile width = 10.
+                    // Cetak pemisah tanpa warna setelah reset latar belakang. Total lebar sel = 10.
                     cout << ' ';
                 }
             }
         }
-        // All columns of this row are printed. Start the next row with a blank line between rows.
+        // Semua kolom pada baris ini selesai dicetak. Mulai baris berikutnya dengan satu baris kosong pemisah.
         cout << "\n\n";
     }
-    // Print the sea-route reminder and the current nation statistics below the map.
+    // Cetak pengingat rute laut dan statistik negara terkini di bawah peta.
     cout << "Sea routes: 11-12, 19-20, 25-26, 7-16, 23-29\n";
     printParent(L);
 }
 
-// Find one territory and show its name, owner, army count, and directly connected territories.
+// Cari satu wilayah lalu tampilkan nama, pemilik, jumlah pasukan, dan wilayah yang terhubung langsung.
 void inspectTerritory(List L, int id) {
     adrParent P;
     adrChild C = findChild(L, id, P);
@@ -536,7 +536,7 @@ void inspectTerritory(List L, int id) {
         return;
     }
     cout << C->info.name << " | Owner: " << P->info.name << " | Armies: " << C->info.armies << "\nBorders: ";
-    // Try every territory ID as a destination and print only the ones adjacent to this territory.
+    // Uji setiap ID wilayah sebagai tujuan dan cetak hanya yang bertetangga dengan wilayah ini.
     for (int i = 1; i <= TERRITORIES; i++) {
         if (adjacent(id, i)) {
             cout << i << ' ';
@@ -545,68 +545,68 @@ void inspectTerritory(List L, int id) {
     cout << '\n';
 }
 
-// Recruit armies in an owned territory. Each army costs two resources.
+// Rekrut pasukan di wilayah milik sendiri. Setiap 1 pasukan memerlukan 2 resource.
 bool recruit(List &L, int nation, int id, int amount) {
     adrParent P;
     adrChild C = findChild(L, id, P);
     if (C == nullptr) {
         return false;
     }
-    // The requested nation must match the actual owner returned by findChild.
+    // Negara yang meminta harus sama dengan pemilik asli yang dikembalikan oleh findChild.
     if (P->info.id != nation) {
         return false;
     }
-    // Allow recruitment of 1-50 armies per command.
+    // Izinkan perekrutan 1-50 pasukan per perintah.
     if (amount < 1 || amount > 50) {
         return false;
     }
 
-    // Calculate the total cost and reject recruitment if the nation cannot afford it.
+    // Hitung total biaya dan tolak perekrutan jika resource negara tidak mencukupi.
     int cost = amount * 2;
     if (P->info.resources < cost) {
         return false;
     }
-    // Deduct resources from the parent and add the purchased armies to the child.
+    // Kurangi resource pada parent dan tambahkan pasukan yang dibeli ke child.
     P->info.resources -= cost;
     C->info.armies += amount;
     return true;
 }
 
-// Move armies between friendly neighboring territories. This does not change ownership.
+// Pindahkan pasukan antarwilayah milik sendiri yang bertetangga. Tidak mengubah kepemilikan.
 bool moveArmies(List &L, int nation, int from, int to, int amount) {
     adrParent P;
     adrParent Q;
-    // A and B are the source and destination children; P and Q receive their actual owners.
+    // A dan B adalah child asal dan tujuan; P dan Q menerima pemilik asli masing-masing.
     adrChild A = findChild(L, from, P);
     adrChild B = findChild(L, to, Q);
     if (A == nullptr || B == nullptr) {
         return false;
     }
-    // Both territories must belong to the same parent, and that parent must be the requesting nation.
+    // Kedua wilayah harus milik parent yang sama, dan parent tersebut harus negara yang meminta.
     if (P != Q || P->info.id != nation) {
         return false;
     }
-    // The two territories must have a direct land or sea connection.
+    // Kedua wilayah harus memiliki koneksi darat atau rute laut secara langsung.
     if (!adjacent(from, to)) {
         return false;
     }
-    // Send at least one army, but leave at least one army at the source.
+    // Kirim minimal 1 pasukan, tetapi sisakan minimal 1 pasukan di wilayah asal.
     if (amount < 1 || amount >= A->info.armies) {
         return false;
     }
-    // Only the army counts change. No linked-list nodes are moved.
+    // Hanya jumlah pasukan yang berubah. Tidak ada node linked list yang dipindahkan.
     A->info.armies -= amount;
     B->info.armies += amount;
     return true;
 }
 
-// Generate dice results for combat and sort them from highest to lowest.
+// Hasilkan lemparan dadu untuk pertempuran lalu urutkan dari terbesar ke terkecil.
 void rollDice(int dice[], int count) {
-    // rand() % 6 produces 0-5. Add 1 to simulate a six-sided die (1-6).
+    // rand() % 6 menghasilkan 0-5. Tambah 1 untuk mensimulasikan dadu enam sisi (1-6).
     for (int i = 0; i < count; i++) {
         dice[i] = 1 + rand() % 6;
     }
-    // Descending exchange sort: compare each element with later elements and swap if they are larger.
+    // Exchange sort menurun (descending): bandingkan tiap elemen dengan elemen setelahnya dan tukar jika lebih besar.
     for (int i = 0; i < count - 1; i++) {
         for (int j = i + 1; j < count; j++) {
             if (dice[j] > dice[i]) {
@@ -618,155 +618,155 @@ void rollDice(int dice[], int count) {
     }
 }
 
-// Execute a battle. nation = requesting nation ID; from/to = territory IDs; amount = committed armies.
+// Jalankan pertempuran. nation = ID negara penyerang; from/to = ID wilayah; amount = jumlah pasukan yang dikirim.
 bool attack(List &L, int nation, int from, int to, int amount) {
     adrParent P;
     adrParent Q;
-    // A/B are the source/target territory addresses. P/Q are their current owners.
+    // A/B adalah alamat wilayah asal/target. P/Q adalah pemiliknya saat ini.
     adrChild A = findChild(L, from, P);
     adrChild B = findChild(L, to, Q);
-    // Reject if either territory could not be found.
+    // Tolak jika salah satu wilayah tidak ditemukan.
     if (A == nullptr || B == nullptr) {
         return false;
     }
 
-    // Reject if the source does not belong to the requesting nation, or if attacking own territory (P == Q).
+    // Tolak jika wilayah asal bukan milik negara penyerang, atau jika menyerang wilayah sendiri (P == Q).
     if (P == Q || P->info.id != nation) {
         return false;
     }
-    // Reject if the source and target do not share a land border or sea route.
+    // Tolak jika wilayah asal dan target tidak berbatasan darat maupun terhubung rute laut.
     if (!adjacent(from, to)) {
         return false;
     }
-    // Cannot send zero armies or empty the source territory. At least one army stays behind.
+    // Tidak boleh mengirim 0 pasukan atau mengosongkan wilayah asal. Minimal 1 pasukan harus tertinggal.
     if (amount < 1 || amount >= A->info.armies) {
         return false;
     }
 
-    // Use local integers to track the surviving attackers and defenders during combat.
+    // Gunakan variabel lokal untuk melacak jumlah penyerang dan bertahan yang tersisa selama pertempuran.
     int attacker = amount;
     int defender = B->info.armies;
-    // Save the initial defender count for calculating losses later.
+    // Simpan jumlah pasukan bertahan awal untuk menghitung korban di akhir pertempuran.
     int initialDefense = defender;
-    // Remove the committed armies from the source. The remaining armies stay as its garrison.
+    // Kurangi pasukan yang dikirim dari wilayah asal. Sisanya tetap berjaga sebagai garnisun.
     A->info.armies -= amount;
 
-    // Repeat combat for up to 16 rounds (max 32 total casualties), stopping sooner if either side is wiped out.
+    // Ulangi pertempuran hingga maksimal 16 ronde (maks 32 total korban), berhenti lebih awal jika salah satu pihak habis.
     for (int round = 0; round < 16 && attacker > 0 && defender > 0; round++) {
-        // ad and dd are the number of dice to roll, NOT the number of armies.
+        // ad dan dd adalah jumlah dadu yang dilempar, BUKAN jumlah pasukan.
         int ad = attacker;
         int dd = defender;
-        // The attacker can roll at most 3 dice; the defender at most 2.
+        // Penyerang melempar maksimal 3 dadu; pihak bertahan maksimal 2 dadu.
         if (ad > 3) {
             ad = 3;
         }
         if (dd > 2) {
             dd = 2;
         }
-        // Create arrays large enough for the maximum number of dice on each side.
+        // Buat array dengan ukuran maksimal dadu untuk masing-masing pihak.
         int attackDice[3];
         int defendDice[2];
-        // Generate and sort only ad attacker dice and dd defender dice.
+        // Acak dan urutkan hanya sebanyak ad dadu penyerang dan dd dadu bertahan.
         rollDice(attackDice, ad);
         rollDice(defendDice, dd);
 
         /*
-         * Both dice arrays are sorted highest-to-lowest. Pair them up (0 vs 0, 1 vs 1)
-         * until either side runs out of dice or armies.
+         * Kedua array dadu sudah terurut dari terbesar ke terkecil. Pasangkan (0 vs 0, 1 vs 1)
+         * sampai salah satu pihak kehabisan dadu atau pasukan.
          *
-         * Example: attackDice = [6, 4, 2] (ad=3), defendDice = [5, 4] (dd=2)
-         *   i=0: 6 > 5 -> defender-- (attacker wins)
-         *   i=1: 4 > 4 -> false, ties favor defender -> attacker--
-         *   i=2: stops (i < dd is false; attacker's 2 is ignored)
+         * Contoh: attackDice = [6, 4, 2] (ad=3), defendDice = [5, 4] (dd=2)
+         *   i=0: 6 > 5 -> defender-- (penyerang menang)
+         *   i=1: 4 > 4 -> false, seri menguntungkan pihak bertahan -> attacker--
+         *   i=2: berhenti (i < dd bernilai false; dadu 2 milik penyerang diabaikan)
          */
         for (int i = 0; i < ad && i < dd && attacker > 0 && defender > 0; i++) {
             if (attackDice[i] > defendDice[i]) {
-                defender--; // Attacker rolled higher -> defender loses 1 army.
+                defender--; // Dadu penyerang lebih tinggi -> pihak bertahan kehilangan 1 pasukan.
             } else {
-                attacker--; // Defender rolled higher or tied -> attacker loses 1 army.
+                attacker--; // Dadu bertahan lebih tinggi atau seri -> penyerang kehilangan 1 pasukan.
             }
         }
     }
 
-    // Victory only if every defending army has been defeated.
+    // Penaklukan berhasil hanya jika seluruh pasukan bertahan habis.
     if (defender == 0) {
-        // Move territory ID to from its old owner Q to its new owner P. This changes the MLL relationship.
+        // Pindahkan wilayah ber-ID 'to' dari pemilik lama Q ke pemilik baru P. Ini mengubah relasi di MLL.
         if (!transferTerritory(L, to, Q->info.id, P->info.id)) {
-            // If transfer fails, cancel the battle and restore all committed armies to A.
+            // Jika transfer gagal, batalkan pertempuran dan kembalikan seluruh pasukan yang dikirim ke A.
             A->info.armies += amount;
             return false;
         }
-        // B still points to the same node after transfer. Its new garrison is the surviving attacking force.
+        // B tetap menunjuk ke node yang sama setelah transfer. Garnisun barunya adalah sisa pasukan penyerang.
         B->info.armies = attacker;
         cout << P->info.name << " captures " << B->info.name << " from " << Q->info.name;
     } else {
-        // No conquest: return surviving attackers to A and leave surviving defenders in B.
+        // Gagal menaklukkan: kembalikan sisa penyerang ke A dan biarkan sisa pasukan bertahan di B.
         A->info.armies += attacker;
         B->info.armies = defender;
         cout << P->info.name << " attacks " << B->info.name << " but is repelled";
     }
-    // Losses = original participating armies minus survivors. First number is attacker loss, second defender loss.
+    // Korban = pasukan awal yang terlibat dikurangi yang tersisa. Angka pertama korban penyerang, kedua korban bertahan.
     cout << " (losses " << amount - attacker << '/' << initialDefense - defender << ").\n";
-    // True means the attack was executed, not necessarily that the attacker won.
+    // True berarti serangan valid dan dieksekusi, bukan berarti penyerang pasti menang.
     return true;
 }
 
-// AI target search. Scans every border of nation P and outputs the best (from, to) pair
-// through reference parameters (so assigning them here updates the caller's variables).
-// Returns (-1, -1) if no valid target exists.
+// Pencarian target AI. Memindai semua perbatasan negara P dan mengembalikan pasangan (from, to) terbaik
+// melalui parameter reference (sehingga perubahan di sini memperbarui variabel pemanggil).
+// Mengembalikan (-1, -1) jika tidak ada target yang valid.
 void bestAttack(List L, adrParent P, bool requireAdvantage, int &from, int &to) {
     /*
-     * How the AI scores each candidate attack:
-     *   score = (2 * available) - (3 * defender) + (4 if Neutral)
+     * Cara AI memberi skor pada setiap kandidat serangan:
+     *   score = (2 * available) - (3 * defender) + (4 jika Neutral)
      *
-     * Example (AI has 8 armies -> 7 available to attack):
-     *   Target A (Enemy, 5 armies):   2*7 - 3*5     = 14 - 15     = -1
-     *   Target B (Neutral, 4 armies): 2*7 - 3*4 + 4 = 14 - 12 + 4 = +6  <-- AI picks B
+     * Contoh (AI punya 8 pasukan -> 7 tersedia untuk menyerang):
+     *   Target A (Musuh, 5 pasukan):   2*7 - 3*5     = 14 - 15     = -1
+     *   Target B (Neutral, 4 pasukan): 2*7 - 3*4 + 4 = 14 - 12 + 4 = +6  <-- AI memilih B
      *
-     * Note: This is a simple heuristic, not a true win probability.
+     * Catatan: Ini hanyalah heuristic sederhana, bukan probabilitas menang sesungguhnya.
      */
     int best = 0;
     from = -1;
     to = -1;
 
-    // Outer loop: walk through every territory owned by nation P.
+    // Loop luar: telusuri setiap wilayah yang dimiliki negara P.
     adrChild C = P->firstChild;
     while (C != nullptr) {
-        // Inner loop: test every territory ID on the map as a potential target.
+        // Loop dalam: uji setiap ID wilayah di peta sebagai kandidat target.
         for (int id = 1; id <= TERRITORIES; id++) {
-            // Skip targets that do not share a land border or sea route with C.
+            // Lewati target yang tidak berbatasan darat maupun terhubung rute laut dengan C.
             if (!adjacent(C->info.id, id)) {
                 continue;
             }
 
-            // Locate target territory D and its current owner Q in the MLL.
+            // Cari wilayah target D beserta pemiliknya saat ini Q di dalam MLL.
             adrParent Q;
             adrChild D = findChild(L, id, Q);
-            // Skip missing territories, and skip friendly tiles (Q == P compares nation pointers).
+            // Lewati wilayah yang tidak ditemukan, serta wilayah milik sendiri (Q == P membandingkan pointer negara).
             if (D == nullptr || Q == P) {
                 continue;
             }
 
-            // One army must stay behind as garrison, so only (armies - 1) can march out.
+            // Satu pasukan wajib tinggal sebagai garnisun, jadi hanya (armies - 1) yang bisa berangkat menyerang.
             int available = C->info.armies - 1;
 
-            // When attacking (requireAdvantage == true), refuse risky fights:
-            // require at least 3 attackers AND strictly more attackers than defenders.
+            // Saat menyerang (requireAdvantage == true), hindari pertarungan berisiko:
+            // syaratkan minimal 3 penyerang DAN jumlah penyerang lebih banyak dari bertahan.
             if (requireAdvantage) {
                 if (available < 3 || available <= D->info.armies) {
                     continue;
                 }
             }
 
-            // Reward larger attack forces and penalize strong defenders (since dice ties favor defense).
+            // Beri nilai lebih untuk pasukan penyerang besar dan penalti untuk bertahan kuat (karena dadu seri menguntungkan bertahan).
             int score = 2 * available - 3 * D->info.armies;
-            // Bonus for Neutral (ID 3) so the AI prioritizes easier early expansion.
+            // Bonus untuk Neutral (ID 3) agar AI memprioritaskan ekspansi awal yang lebih mudah.
             if (Q->info.id == 3) {
                 score += 4;
             }
 
-            // Save the highest-scoring pair. Checking (from == -1) guarantees the first valid
-            // candidate is always accepted, even if its score is negative.
+            // Simpan pasangan dengan skor tertinggi. Pengecekan (from == -1) menjamin kandidat
+            // valid pertama selalu diterima meskipun skornya negatif.
             if (from == -1 || score > best) {
                 best = score;
                 from = C->info.id;
@@ -777,26 +777,26 @@ void bestAttack(List L, adrParent P, bool requireAdvantage, int &from, int &to) 
     }
 }
 
-// Execute one computer-controlled nation's turn.
+// Jalankan satu giliran untuk negara yang dikendalikan komputer (AI).
 void aiTakeTurn(List &L, adrParent P) {
     /*
-     * AI Turn Flow:
-     *   Step 1: Pick a frontline tile (bestAttack with requireAdvantage = false)
-     *   Step 2: Recruit up to 5 armies directly onto that tile (2 resources each)
-     *   Step 3: Attack up to 2 times (bestAttack with requireAdvantage = true)
+     * Alur Giliran AI:
+     *   Langkah 1: Pilih wilayah garis depan (bestAttack dengan requireAdvantage = false)
+     *   Langkah 2: Rekrut maksimal 5 pasukan langsung di wilayah tersebut (2 resource per pasukan)
+     *   Langkah 3: Serang hingga maksimal 2 kali (bestAttack dengan requireAdvantage = true)
      */
     int from, to;
 
-    // Step 1: Find the best border territory to reinforce.
-    // requireAdvantage is false here because we just want a frontline, even if it is currently weak.
+    // Langkah 1: Cari wilayah perbatasan terbaik untuk diperkuat.
+    // requireAdvantage diset false karena kita hanya mencari garis depan, meski saat ini masih lemah.
     bestAttack(L, P, false, from, to);
-    // If the AI has no enemy neighbors at all, fall back to its first owned territory.
+    // Jika AI tidak punya tetangga musuh sama sekali, gunakan wilayah pertamanya sebagai fallback.
     if (from == -1) {
         from = P->firstChild->info.id;
     }
 
-    // Step 2: Spend resources to buy armies (2 resources per army), capped at 5 per turn
-    // so the AI does not dump 100 troops onto one tile in a single tick.
+    // Langkah 2: Belanjakan resource untuk merekrut pasukan (2 resource per pasukan), dibatasi maks 5 per giliran
+    // agar AI tidak menumpuk ratusan pasukan di satu wilayah dalam satu tick.
     int amount = P->info.resources / 2;
     if (amount > 5) {
         amount = 5;
@@ -805,44 +805,44 @@ void aiTakeTurn(List &L, adrParent P) {
         recruit(L, P->info.id, from, amount);
     }
 
-    // Step 3: Attempt up to 2 attacks, re-scanning the board after each battle in case
-    // a conquest opened up a new frontline.
+    // Langkah 3: Coba hingga 2 serangan, memindai ulang peta setelah tiap pertempuran
+    // jika penaklukan membuka garis depan baru.
     for (int i = 0; i < 2; i++) {
-        // Now requireAdvantage is true: only attack when the AI outnumbers the defender.
+        // Sekarang requireAdvantage = true: hanya menyerang jika pasukan AI mengungguli pihak bertahan.
         bestAttack(L, P, true, from, to);
         if (from == -1) {
-            break; // No favorable attacks left; end this AI's turn early.
+            break; // Tidak ada serangan menguntungkan tersisa; akhiri giliran AI lebih awal.
         }
-        // Look up the chosen source territory and send every army except the 1 mandatory garrison.
+        // Cari wilayah asal yang dipilih lalu kirim seluruh pasukan kecuali 1 garnisun wajib.
         adrParent owner;
         adrChild C = findChild(L, from, owner);
         attack(L, P->info.id, from, to, C->info.armies - 1);
     }
 }
 
-// Advance the world by one turn.
-// autoAzure = false (normal play): Azure waits for human commands.
-// autoAzure = true  (spectate):    AI also controls Azure.
+// Majukan dunia permainan sebanyak satu giliran (tick).
+// autoAzure = false (main normal): Azure menunggu perintah pemain manusia.
+// autoAzure = true  (spectate):    AI ikut mengendalikan Azure.
 void simulateTick(List &L, int &tick, bool autoAzure) {
     /*
-     * Why this uses two separate passes over the parent list:
-     *   Pass 1: Give income to ALL active nations first.
-     *   Pass 2: Run AI turns.
+     * Mengapa ini memakai dua pass terpisah pada parent list:
+     *   Pass 1: Berikan pemasukan (income) ke SEMUA negara aktif terlebih dahulu.
+     *   Pass 2: Jalankan giliran AI.
      *
-     * If income and attacks happened in the same pass, an AI that acts earlier in the list
-     * could steal territories before later nations even collected their income for the turn.
+     * Jika income dan serangan digabung dalam satu pass, AI yang urutannya lebih awal di list
+     * bisa merebut wilayah sebelum negara berikutnya sempat menerima income giliran tersebut.
      */
     tick++;
 
-    // Pass 1: Distribute income to every surviving non-neutral nation.
+    // Pass 1: Bagikan pemasukan ke setiap negara non-netral yang masih bertahan.
     adrParent P = L.first;
     while (P != nullptr) {
-        // Skip Neutral (ID 3) and eliminated nations (firstChild == nullptr).
+        // Lewati Neutral (ID 3) dan negara yang sudah tereliminasi (firstChild == nullptr).
         if (P->info.id != 3 && P->firstChild != nullptr) {
-            // Income = 3 base + half of owned territories (integer division rounds down).
-            // Example: 7 territories -> 3 + (7 / 2) = 3 + 3 = 6 resources.
+            // Pemasukan = 3 dasar + setengah jumlah wilayah dimiliki (pembagian integer membulat ke bawah).
+            // Contoh: 7 wilayah -> 3 + (7 / 2) = 3 + 3 = 6 resource.
             P->info.resources += 3 + countChildren(P) / 2;
-            // Cap stored resources at 250 to prevent runaway hoarding.
+            // Batasi simpanan resource maksimal 250 agar tidak menumpuk tanpa batas.
             if (P->info.resources > 250) {
                 P->info.resources = 250;
             }
@@ -850,7 +850,7 @@ void simulateTick(List &L, int &tick, bool autoAzure) {
         P = P->next;
     }
 
-    // Pass 2: Run AI turns now that all nations have their updated resources.
+    // Pass 2: Jalankan giliran AI setelah seluruh negara menerima pembaruan resource.
     P = L.first;
     while (P != nullptr) {
         if (P->info.id != 3 && P->firstChild != nullptr) {
@@ -862,28 +862,28 @@ void simulateTick(List &L, int &tick, bool autoAzure) {
     }
 }
 
-// Check if only one competing (non-neutral) nation still owns territory.
-// Returns the winning nation's ID, or -1 if the game is still ongoing.
+// Periksa apakah tinggal satu negara aktif (non-netral) yang masih memiliki wilayah.
+// Mengembalikan ID negara pemenang, atau -1 jika permainan masih berlangsung.
 int winner(List L) {
     int count = 0;
     int last = -1;
     adrParent P = L.first;
     while (P != nullptr) {
-        // Neutral (ID 3) cannot win. Any other nation with at least one child is still alive.
+        // Neutral (ID 3) tidak bisa menang. Negara lain yang punya minimal satu child masih hidup.
         if (P->info.id != 3 && P->firstChild != nullptr) {
             count++;
             last = P->info.id;
         }
         P = P->next;
     }
-    // Exactly one survivor means everyone else has been eliminated.
+    // Jika tepat satu negara tersisa, berarti semua negara lain sudah tereliminasi.
     if (count == 1) {
         return last;
     }
     return -1;
 }
 
-// Print the available ADT laboratory commands. No MLL changes happen here.
+// Cetak daftar perintah laboratorium ADT yang tersedia. Tidak ada perubahan MLL di sini.
 void labHelp() {
     cout << "add-parent ID SYMBOL RESOURCES AI NAME\n"
          << "delete-parent ID | find-parent ID | parents\n"
@@ -893,8 +893,8 @@ void labHelp() {
          << "help | back\n";
 }
 
-// Launch an isolated sandbox MLL so you can freely test every mandatory ADT operation
-// (insert, delete, find, transfer) without breaking the fixed 29-territory game map.
+// Jalankan sandbox MLL terpisah agar semua operasi wajib ADT (insert, delete, find, transfer)
+// bisa diuji secara bebas tanpa merusak peta tetap 29 wilayah di mode game.
 void laboratory() {
     List L;
     createList(L);
@@ -903,14 +903,14 @@ void laboratory() {
     labHelp();
     string cmd;
 
-    // Command loop: keeps reading commands until the user types "back" or input stream ends.
+    // Loop perintah: terus membaca perintah sampai pengguna mengetik "back" atau stream input berakhir.
     while (true) {
         cout << "ADT> ";
         if (!(cin >> cmd)) {
             break;
         }
 
-        // Temporary input variables reused across the command branches below.
+        // Variabel input sementara yang dipakai ulang di seluruh cabang perintah di bawah.
         int id, parent, armies, resources, ai, from, to;
         char symbol;
         string name;
@@ -925,30 +925,30 @@ void laboratory() {
             printAll(L);
         } else if (cmd == "add-parent") {
             /*
-             * CS Note (mixing cin >> and getline):
+             * Catatan CS (mencampur cin >> dan getline):
              *   Input: "add-parent 4 I 50 0 Iron Pact"
-             *   cin >> reads 4, 'I', 50, 0 and stops right BEFORE the space in front of "Iron Pact".
-             *   getline() then grabs the rest of the line, producing " Iron Pact" (with a leading space).
-             *   name.erase(0, 1) trims that single leading space.
+             *   cin >> membaca 4, 'I', 50, 0 lalu berhenti tepat SEBELUM spasi di depan "Iron Pact".
+             *   getline() kemudian mengambil sisa baris sehingga menghasilkan " Iron Pact" (ada spasi di awal).
+             *   name.erase(0, 1) menghapus satu spasi awal tersebut.
              */
             if (cin >> id >> symbol >> resources >> ai && getline(cin, name)) {
                 if (!name.empty() && name[0] == ' ') {
                     name.erase(0, 1);
                 }
-                // Reject blank names, negative resources, or AI values other than 0/1.
+                // Tolak nama kosong, resource negatif, atau nilai AI selain 0/1.
                 if (name.empty() || resources < 0 || (ai != 0 && ai != 1)) {
                     cout << "Invalid nation data.\n";
                 }
-                // Enforce unique nation IDs before allocating a new parent node.
+                // Pastikan ID negara unik sebelum mengalokasikan node parent baru.
                 else if (findParent(L, id) != nullptr) {
                     cout << "Parent insertion failed.\n";
                 } else {
-                    // (ai == 1) converts integer 1/0 into boolean true/false.
+                    // (ai == 1) mengonversi bilangan bulat 1/0 menjadi boolean true/false.
                     adrParent P = createParent({id, name, symbol, resources, ai == 1});
                     if (insertParent(L, P)) {
                         cout << "Parent inserted.\n";
                     } else {
-                        // Safety cleanup: if insertion ever fails, free P so it does not leak memory.
+                        // Pembersihan aman: jika penyisipan gagal, dealokasi P agar tidak terjadi memory leak.
                         delete P;
                         cout << "Parent insertion failed.\n";
                     }
@@ -956,7 +956,7 @@ void laboratory() {
             }
         } else if (cmd == "delete-parent") {
             if (cin >> id) {
-                // Deletes both the nation and every territory inside its child list.
+                // Menghapus negara sekaligus seluruh wilayah di dalam child list-nya.
                 cout << (deleteParent(L, id) ? "Parent and its children deleted.\n" : "Parent not found.\n");
             }
         } else if (cmd == "find-parent") {
@@ -971,7 +971,7 @@ void laboratory() {
                 }
             }
         } else if (cmd == "add-child") {
-            // Same cin >> + getline pattern as add-parent so territory names can have spaces.
+            // Pola cin >> + getline yang sama seperti add-parent agar nama wilayah boleh mengandung spasi.
             if (cin >> parent >> id >> armies && getline(cin, name)) {
                 if (!name.empty() && name[0] == ' ') {
                     name.erase(0, 1);
@@ -979,8 +979,8 @@ void laboratory() {
                 if (name.empty() || armies < 1) {
                     cout << "Invalid territory data.\n";
                 } else {
-                    // Check both conditions before allocating: target parent must exist,
-                    // and child ID must not already exist under ANY nation in L.
+                    // Periksa kedua syarat sebelum alokasi: parent tujuan harus ada,
+                    // dan ID child belum boleh ada di bawah negara MANA PUN di dalam L.
                     adrParent P = findParent(L, parent);
                     adrParent owner;
                     adrChild existing = findChild(L, id, owner);
@@ -996,12 +996,12 @@ void laboratory() {
             }
         } else if (cmd == "delete-child") {
             if (cin >> parent >> id) {
-                // findParent returns nullptr if parent ID is invalid; deleteChild safely returns false.
+                // findParent mengembalikan nullptr jika ID parent tidak valid; deleteChild akan aman mengembalikan false.
                 cout << (deleteChild(L, findParent(L, parent), id) ? "Child deleted.\n" : "Child not found.\n");
             }
         } else if (cmd == "find-child") {
             if (cin >> id) {
-                // findChild searches all parents and writes the owning parent's address into P.
+                // findChild menelusuri semua parent dan menuliskan alamat parent pemiliknya ke P.
                 adrParent P;
                 adrChild C = findChild(L, id, P);
                 if (C != nullptr) {
@@ -1015,7 +1015,7 @@ void laboratory() {
                 printChild(findParent(L, parent));
             }
         } else if (cmd == "transfer") {
-            // Moves an existing territory node from one parent's child list to another without new/delete.
+            // Memindahkan node wilayah yang sudah ada dari child list satu parent ke parent lain tanpa new/delete.
             if (cin >> id >> from >> to) {
                 cout << (transferTerritory(L, id, from, to) ? "Territory transferred.\n" : "Transfer failed.\n");
             }
@@ -1023,16 +1023,16 @@ void laboratory() {
             cout << "Unknown command. Type help.\n";
         }
 
-        // Stop cleanly if the input stream closed (e.g., Ctrl+Z on Windows or Ctrl+D on Linux).
+        // Berhenti dengan rapi jika stream input ditutup (misalnya Ctrl+Z di Windows atau Ctrl+D di Linux).
         if (cin.eof()) {
             break;
         }
         /*
-         * CS Note (Input Error Recovery):
-         *   If the user types letters where an int is expected (e.g., "delete-parent abc"),
-         *   cin enters a "fail" state and refuses to read anything else.
-         *   1. cin.clear()  -> resets the error flag so cin works again.
-         *   2. cin.ignore() -> throws away the rest of the bad line up to the newline '\n'.
+         * Catatan CS (Pemulihan Error Input):
+         *   Jika pengguna mengetik huruf saat program mengharapkan int (misalnya "delete-parent abc"),
+         *   cin masuk ke state "fail" dan menolak membaca input berikutnya.
+         *   1. cin.clear()  -> mereset flag error agar cin bisa bekerja lagi.
+         *   2. cin.ignore() -> membuang sisa baris input yang salah sampai karakter newline '\n'.
          */
         if (cin.fail()) {
             cin.clear();
@@ -1041,18 +1041,18 @@ void laboratory() {
         }
     }
 
-    // Free every parent and child allocated inside this sandbox before returning to main().
+    // Dealokasi semua parent dan child yang dibuat di sandbox ini sebelum kembali ke main().
     clearList(L);
 }
 
-// Print the gameplay commands.
+// Cetak daftar perintah permainan.
 void gameHelp() {
     cout << "map | status | list | inspect ID\n"
          << "recruit ID AMOUNT | move FROM TO AMOUNT | attack FROM TO AMOUNT\n"
          << "tick | watch N | spectate N | color | help | back\n";
 }
 
-// Start a new playable game. Human controls Azure Union (ID 0).
+// Mulai permainan baru. Pemain manusia mengendalikan Azure Union (ID 0).
 void game() {
     List L;
     createList(L);
@@ -1066,11 +1066,11 @@ void game() {
 
     string cmd;
     /*
-     * Turn Flow:
-     *   - recruit / move / attack do NOT advance the turn (you can chain multiple actions).
-     *   - tick       -> advances 1 turn (income + AI nations act; Azure stays human-controlled).
-     *   - watch N    -> runs N ticks while Azure stays idle.
-     *   - spectate N -> runs N ticks with the AI taking over Azure as well.
+     * Alur Giliran:
+     *   - recruit / move / attack TIDAK memajukan giliran (bisa merangkai beberapa aksi).
+     *   - tick       -> memajukan 1 giliran (income + negara AI bergerak; Azure tetap dikendalikan pemain).
+     *   - watch N    -> menjalankan N tick sementara Azure diam (idle).
+     *   - spectate N -> menjalankan N tick dengan AI ikut mengambil alih Azure.
      */
     while (true) {
         cout << "MF> ";
@@ -1091,7 +1091,7 @@ void game() {
         } else if (cmd == "list") {
             printAll(L);
         } else if (cmd == "color") {
-            // Flip color on/off (true <-> false) and immediately redraw the map.
+            // Balikkan status warna hidup/mati (true <-> false) lalu gambar ulang peta seketika.
             color = !color;
             drawMap(L, tick, color);
         } else if (cmd == "inspect") {
@@ -1099,7 +1099,7 @@ void game() {
                 inspectTerritory(L, id);
             }
         }
-        // Nation ID 0 is hardcoded here because the human player always controls Azure Union.
+        // ID negara 0 ditulis langsung di sini karena pemain manusia selalu mengendalikan Azure Union.
         else if (cmd == "recruit") {
             if (cin >> id >> amount) {
                 cout << (recruit(L, 0, id, amount) ? "Recruited.\n" : "Recruitment rejected.\n");
@@ -1109,7 +1109,7 @@ void game() {
                 cout << (moveArmies(L, 0, from, to, amount) ? "Armies moved.\n" : "Movement rejected.\n");
             }
         } else if (cmd == "attack") {
-            // attack() prints its own battle outcome when it returns true, so only print on false.
+            // attack() mencetak hasil pertempurannya sendiri saat mengembalikan true, jadi cetak pesan hanya saat false.
             if (cin >> from >> to >> amount && !attack(L, 0, from, to, amount)) {
                 cout << "Attack rejected.\n";
             }
@@ -1117,15 +1117,15 @@ void game() {
             simulateTick(L, tick, false);
         } else if (cmd == "watch" || cmd == "spectate") {
             if (cin >> n) {
-                // Clamp multi-turn fast-forward to 1-100 ticks so the terminal isn't flooded.
+                // Batasi percepatan beberapa giliran ke 1-100 tick agar terminal tidak dibanjiri output.
                 if (n < 1 || n > 100) {
                     cout << "Enter 1 to 100 ticks.\n";
                 } else {
                     for (int i = 0; i < n; i++) {
-                        // (cmd == "spectate") evaluates to true for spectate, false for watch.
+                        // (cmd == "spectate") bernilai true untuk spectate dan false untuk watch.
                         simulateTick(L, tick, cmd == "spectate");
                         drawMap(L, tick, color);
-                        // Stop fast-forwarding immediately if someone wins mid-loop.
+                        // Hentikan percepatan segera jika ada pemenang di tengah loop.
                         if (winner(L) != -1) {
                             break;
                         }
@@ -1139,26 +1139,26 @@ void game() {
         if (cin.eof()) {
             break;
         }
-        // Recover from bad arguments (e.g., typing "attack a b c" instead of numbers).
+        // Pulihkan stream jika argumen salah (misalnya mengetik "attack a b c" alih-alih angka).
         if (cin.fail()) {
             cin.clear();
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
             cout << "Invalid input.\n";
         }
 
-        // End condition 1: only one competing nation owns territories -> declare winner.
+        // Kondisi akhir 1: hanya satu negara aktif yang memiliki wilayah -> umumkan pemenang.
         int w = winner(L);
         if (w != -1) {
             cout << findParent(L, w)->info.name << " wins!\n";
             break;
         }
-        // End condition 2: human player (Azure, ID 0) lost all territories -> game over.
+        // Kondisi akhir 2: pemain manusia (Azure, ID 0) kehilangan semua wilayah -> game over.
         if (findParent(L, 0)->firstChild == nullptr) {
             cout << "Azure Union eliminated.\n";
             break;
         }
     }
 
-    // Free the entire game MLL before returning to the main menu.
+    // Dealokasi seluruh MLL permainan sebelum kembali ke menu utama.
     clearList(L);
 }
